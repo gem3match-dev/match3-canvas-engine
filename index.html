@@ -1,140 +1,103 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>宝石三连 · 纯 Canvas 2D 手写三消引擎 | Match3 Engine</title>
-<meta name="description" content="纯 Canvas 2D 手写三消引擎，零第三方依赖、零图片资源，整包 21.5 KB，1430 行代码，61 项自动化测试全部通过。含三个最常见的实现坑解法与完整源码。">
-<meta name="keywords" content="三消引擎,match3,canvas,微信小游戏,JavaScript 游戏,消除游戏源码,Match3 algorithm">
-<meta property="og:title" content="宝石三连 · 纯 Canvas 2D 手写三消引擎">
-<meta property="og:description" content="零依赖零图片，21.5KB，1430 行，61 项测试全通过。附三个实现坑的解法。">
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#edf0f8;color:#262a3a;line-height:1.7}
-.wrap{max-width:900px;margin:0 auto;padding:0 24px}
-header{padding:72px 0 56px}
-h1{font-size:42px;font-weight:800;letter-spacing:-.5px;margin-bottom:14px}
-.sub{font-size:19px;color:#5b7cfa;font-weight:600;margin-bottom:22px}
-.desc{font-size:16px;color:#5a6076;max-width:640px}
-.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
-.stat{background:#fff;border-radius:14px;padding:18px 24px;box-shadow:0 2px 12px rgba(91,124,250,.09)}
-.stat b{display:block;font-size:26px;color:#5b7cfa;font-weight:800}
-.stat span{font-size:13px;color:#8890a6}
-section{background:#fff;border-radius:18px;padding:36px 32px;margin-bottom:22px;box-shadow:0 2px 16px rgba(91,124,250,.07)}
-h2{font-size:24px;margin-bottom:18px;font-weight:750}
-h3{font-size:17px;margin:26px 0 10px;color:#262a3a}
-p{color:#4a5066;margin-bottom:12px}
-pre{background:#f7f8fc;border-left:3px solid #5b7cfa;border-radius:8px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:12px 0}
-code{font-family:"SF Mono",Consolas,monospace;color:#3a4060}
-.btn{display:inline-block;background:#5b7cfa;color:#fff;padding:13px 28px;border-radius:10px;text-decoration:none;font-weight:600;margin:8px 10px 8px 0;transition:.15s}
-.btn:hover{background:#4a6ae8}
-.btn.ghost{background:#fff;color:#5b7cfa;border:1.5px solid #5b7cfa}
-.btn.ghost:hover{background:#f4f6fe}
-ul{margin:10px 0 16px 22px;color:#4a5066}
-li{margin-bottom:7px}
-footer{text-align:center;padding:44px 0;color:#8890a6;font-size:13.5px}
-.tag{display:inline-block;background:#eef1fb;color:#5b7cfa;border-radius:20px;padding:5px 14px;font-size:12.5px;margin:0 6px 6px 0}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header>
-  <h1>宝石三连</h1>
-  <div class="sub">纯 Canvas 2D 手写三消引擎</div>
-  <p class="desc">不依赖任何游戏引擎，不加载任何图片资源，全部图形由 Canvas 2D 绘制。逻辑与渲染彻底解耦，可直接抽取 Match3Module 复用到任意项目。</p>
-  <div class="stats">
-    <div class="stat"><b>21.5 KB</b><span>整包体积</span></div>
-    <div class="stat"><b>1430 行</b><span>零依赖代码</span></div>
-    <div class="stat"><b>61 项</b><span>测试全部通过</span></div>
-    <div class="stat"><b>0 张</b><span>图片资源</span></div>
-  </div>
-</header>
-
-<section>
-  <h2>三个最容易踩的坑</h2>
-
-  <h3>一、可走步检测忘了换回</h3>
-  <p><code>_hasPossibleMove()</code> 遍历相邻格子、试换一次看是否成三连。问题在于<strong>试换之后必须换回去</strong>——忘了换回，棋盘状态被污染，玩家会看到图形凭空变化，后面所有判断全错。</p>
-  <pre><code>// 错误
-swap(a, b);
-if (hasMatch()) return true;   // 棋盘已被污染
-
-// 正确
-swap(a, b);
-const matched = hasMatch();
-swap(a, b);                     // 必须还原
-if (matched) return true;</code></pre>
-
-  <h3>二、洗牌不兜底</h3>
-  <p>棋盘无解时必须重排。用 Fisher-Yates 洗完就完事是不够的——<strong>洗完仍可能无解</strong>。要递归再洗，并且做成静默操作，不弹提示打断玩家。</p>
-  <pre><code>function reshuffleSilent() {
-  do {
-    fisherYates(board);
-  } while (!hasPossibleMove());
-}</code></pre>
-
-  <h3>三、属性色相未归一化</h3>
-  <p>直接用 RGB 距离比较宝石颜色，遇到高光或渐变叠加会误判。用色相归一化，减最小值再除以色差，把亮度差异消掉：</p>
-  <pre><code>const chroma = (c) => (Math.max(...c) - Math.min(...c)) || 1;
-const norm = (c) => (c - Math.min(...c)) / chroma(c);</code></pre>
-</section>
-
-<section>
-  <h2>拿到完整实现</h2>
-  <p><strong>引擎源码已 MIT 开源</strong>，你可以先看代码、跑测试，确认质量再决定要不要买完整包。</p>
-  <p>
-    <a class="btn" href="play.html">▶ 直接试玩（无需下载）</a>
-    <a class="btn ghost" href="https://github.com/gem3match-dev/match3-canvas-engine">查看 GitHub 源码</a>
-  </p>
-  <p style="margin-top:6px">
-    <a class="btn" href="https://www.paypal.com/invoice/p/#INV2-5E3P-B4F7-47WL-UERJ">Buy full source · $19 USD</a>
-    <a class="btn ghost" href="https://github.com/gem3match-dev/match3-canvas-engine">GitHub · MIT</a>
-  </p>
-  <p style="font-size:13px;color:#8890a6;margin-top:4px">信用卡可直接支付，无需 PayPal 账户 · Credit card accepted, no PayPal account needed</p>
-  <h3>完整包包含</h3>
-  <ul>
-    <li>game.js + game/engine.js 全部源码（1430 行，含中文注释）</li>
-    <li>三消引擎：8 个关卡配置、连击倍率、无解自动重排、提示系统</li>
-    <li>微信小游戏工程文件：game.json、project.config.json</li>
-    <li>两套自动化测试：引擎 51 项 + 全流程 10 项</li>
-    <li>软件著作权申请材料：源程序文档、说明书</li>
-    <li>上架文档：上传操作说明、头像规格</li>
-  </ul>
-</section>
-
-<section>
-  <h2>适用场景</h2>
-  <div>
-    <span class="tag">微信小游戏</span><span class="tag">抖音小游戏</span><span class="tag">H5 网页游戏</span>
-    <span class="tag">Electron 桌面小游戏</span><span class="tag">消除类玩法底座</span><span class="tag">教学示例</span>
-  </div>
-  <p style="margin-top:16px">需要「消除」机制的其他品类（如合成、连线）也可以直接复用匹配层。</p>
-</section>
-
-<section>
-  <h2>技术文章</h2>
-  <p><a href="https://github.com/gem3match-dev/match3-canvas-engine/blob/main/docs/three-pitfalls-of-match3.md">三消游戏最容易踩的三个坑（完整版）</a></p>
-</section>
-
-<footer>
-  独立开发者 · 微信小游戏《宝石三连》作者
-</footer>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two small tools — a PDF invoice generator and a hand-written match-3 engine</title>
+<meta name="description" content="Two MIT-licensed tools: a single-file A4 PDF invoice generator that runs offline, and a 21.5 KB Canvas 2D match-3 engine with 61 passing tests.">
+<meta property="og:title" content="Two small tools — PDF invoice generator & match-3 engine">
+<meta property="og:description" content="Both MIT licensed, both single-file, both work offline. No account, no paywall.">
+<meta property="og:image" content="https://gem3match-dev.github.io/match3-canvas-engine/hero.png">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://gem3match-dev.github.io/match3-canvas-engine/">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<div class="wrap">
 
-<div id="view-count" style="text-align:center;font-size:13px;color:#8890a6;margin-top:16px"></div>
+<header>
+  <h1>Two small tools, both <em>MIT licensed</em></h1>
+  <p class="lede">I build things that fit in one file and keep working after the service behind them shuts down. No account, no paywall, no telemetry.</p>
+  <div class="badges">
+    <span class="badge">Runs offline</span>
+    <span class="badge">No dependencies</span>
+    <span class="badge">Source included</span>
+    <span class="badge">MIT licensed</span>
+  </div>
+</header>
+
+<div class="tool">
+  <div class="shot"><img src="hero.png" alt="A generated A4 invoice: Northbridge Studio billing Meridian Trading Co., $295.00 total"></div>
+  <div class="tool-body">
+    <span class="tool-tag">Documents</span>
+    <h2>PDF Template Generator</h2>
+    <p>Fill a form, get a print-ready A4 PDF. Invoices, quotes, receipts, delivery notes. Exact millimetre geometry — 794 × 1123 px at 96 dpi is precisely 210 × 297 mm.</p>
+    <ul>
+      <li>One 14 KB HTML file. Runs in any modern browser, offline.</li>
+      <li>No layout drift: fixed columns, amounts stay right-aligned.</li>
+      <li>Client names, addresses and prices never leave your machine.</li>
+      <li>Plain HTML, CSS and JavaScript, commented.</li>
+    </ul>
+    <div class="cta-row">
+      <a class="btn" href="generator.html">Open the generator</a>
+      <a class="btn ghost" href="pdf-template-generator-v1.zip" download>Download ZIP (42 KB)</a>
+      <a class="btn ghost" href="pdf-generator-landing.html">Full details</a>
+    </div>
+  </div>
+</div>
+
+<div class="tool">
+  <div class="tool-body">
+    <span class="tool-tag">Games</span>
+    <h2>Match3 Canvas Engine</h2>
+    <p>A hand-written 2D match-3 engine. Pure Canvas 2D — no game engine, no third-party libraries, no image assets. Every gem is drawn by code.</p>
+    <ul>
+      <li>1,430 lines, 21.5 KB total, 61 automated tests passing.</li>
+      <li>Logic and rendering fully decoupled — drops into any project with no build step.</li>
+      <li>Three write-ups on the bugs that cost the most time are below.</li>
+    </ul>
+    <div class="cta-row">
+      <a class="btn" href="play.html">Play the demo</a>
+      <a class="btn ghost" href="https://github.com/gem3match-dev/match3-canvas-engine">View source on GitHub</a>
+    </div>
+  </div>
+</div>
+
+<div class="reading">
+  <h3>Writing</h3>
+  <a href="why-invoice-prints-wrong.html">
+    <div class="rt">Why your HTML invoice prints wrong</div>
+    <div class="rd">Seven layout defects that hit every HTML-to-PDF invoice — table headers vanishing on page two, totals splitting across a page break, A4 printed as Letter — each with the CSS that fixes it.</div>
+  </a>
+  <a href="chrome-pdf-fonts.html">
+    <div class="rt">Blank pages and empty boxes</div>
+    <div class="rd">Why headless Chrome loses its fonts in a container: what each missing package produces, why fontconfig is the one you cannot skip, and the one-line fix.</div>
+  </a>
+  <a href="three-pitfalls.html">
+    <div class="rt">The three pitfalls of match-3</div>
+    <div class="rd">The _hasPossibleMove() that forgets to swap back, the shuffle that produces another dead board, and gem types compared by raw RGB distance.</div>
+  </a>
+  <a href="canvas-performance.html">
+    <div class="rt">Canvas 2D performance notes</div>
+    <div class="rd">Where the frame budget actually goes when you draw hundreds of shapes per frame, and which optimisations were worth the complexity.</div>
+  </a>
+  <a href="wechat-minigame.html">
+    <div class="rt">Publishing to WeChat Mini Games</div>
+    <div class="rd">What changes when a browser game has to run inside a mini-game runtime, and what to fix before submitting for review.</div>
+  </a>
+</div>
+
+<footer>MIT licensed · <a href="https://github.com/gem3match-dev/match3-canvas-engine">source on GitHub</a></footer>
+</div>
+
+<div id="view-count" style="text-align:center;font-size:12.5px;color:#a2a8ba;padding-bottom:26px"></div>
 <script>
-(function(){
-  fetch('https://abacus.jasoncameron.dev/hit/gem3match-tools/main-page')
-    .then(function(r){return r.json();})
-    .then(function(d){
-      var el=document.getElementById('view-count');
-      if(el && d && typeof d.value==='number'){
-        el.textContent = d.value + (d.value===1 ? ' view' : ' views');
-      }
-    })
-    .catch(function(){});
-})();
+fetch('https://abacus.jasoncameron.dev/hit/gem3match-tools/main-page')
+  .then(function(r){return r.json();})
+  .then(function(d){
+    var el=document.getElementById('view-count');
+    if(el && d && typeof d.value==='number') el.textContent = d.value + (d.value===1?' visit':' visits');
+  }).catch(function(){});
 </script>
-
-</body>
-</html>
+</body>
+</html>
