@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blank pages and empty boxes: why headless Chrome PDFs lose their fonts (and how to fix it)</title>
+<meta name="description" content="A slim Docker image with no fonts prints a completely blank PDF and Chrome does not warn you. What each missing font package actually produces, verified symptoms, and the one-line apt-get that fixes it.">
+<style>
+  :root{--bg:#edf0f8;--card:#fff;--accent:#5b7cfa;--ink:#1c2033;--muted:#8890a6;--line:#e2e7f3}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:46px 20px 90px}
+  h1{font-size:30px;line-height:1.28;margin:0 0 12px;font-weight:700;letter-spacing:-.3px}
+  .lede{font-size:17px;color:#4b5268;margin:0 0 8px}
+  .meta{font-size:13.5px;color:var(--muted);margin-bottom:34px}
+  h2{font-size:20px;margin:40px 0 10px;font-weight:650;letter-spacing:-.1px}
+  h3{font-size:15.5px;margin:22px 0 8px;font-weight:650;color:#2c3346}
+  p{margin:0 0 14px}
+  ul,ol{margin:0 0 14px;padding-left:22px}
+  li{margin-bottom:7px}
+  pre{background:#1e2233;color:#e6e9f5;padding:15px 18px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:0 0 16px}
+  code{font-family:"SF Mono",Menlo,Consolas,monospace}
+  p code,li code,td code{background:#eef1f9;color:#3a4a8a;padding:1.5px 6px;border-radius:5px;font-size:14px}
+  .bad{border-left:3px solid #e05a7a;background:#fdf4f6;padding:11px 16px;border-radius:0 8px 8px 0;margin:0 0 14px;font-size:15px}
+  .bad b{color:#c03d5e}
+  .note{background:#f7f9fe;border-left:3px solid var(--accent);padding:13px 18px;border-radius:0 8px 8px 0;margin:20px 0;font-size:15px;color:#3a4056}
+  .cta{background:var(--card);border-radius:14px;padding:26px 28px;box-shadow:0 1px 3px rgba(20,30,80,.07);margin:44px 0 0}
+  .cta h3{margin-top:0;font-size:17px}
+  .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:11px 20px;font-weight:650;font-size:15px;margin-top:8px;margin-right:8px}
+  .btn:hover{filter:brightness(1.06)}
+  table{border-collapse:collapse;width:100%;margin:0 0 20px;font-size:14px}
+  th{background:#eef1f9;text-align:left;padding:9px 11px;font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:#4b5268}
+  td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  td:first-child{font-weight:550}
+  footer{margin-top:44px;font-size:13.5px;color:var(--muted)}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Blank pages and empty boxes</h1>
+<p class="lede">Why headless Chrome loses your fonts in a container, what each missing package actually looks like, and the one-line fix.</p>
+<p class="meta">Symptoms in this page have been reproduced and reported by several teams independently. Where something is unconfirmed, I say so.</p>
+
+<p>You generate a PDF in a Docker container. It comes out <b>completely blank</b> — no text at all, not even English — and Chrome reports no error. Or it comes out with every line in a monospace font that was supposed to be Arial. Or the Chinese and Japanese characters are empty rectangles.</p>
+
+<p>All three are the same root cause, and it is not your CSS.</p>
+
+<div class="bad"><b>The worst version.</b> On a slim base image with Chrome's system libraries but no fonts at all, the PDF is a blank page. The text layer does not extract either — so an automated check that greps the PDF for the expected string will not catch it. You have to look at the rendered page.</div>
+
+<h2>What each missing package actually produces</h2>
+
+<p>This is the useful part: the failure changes shape depending on <i>which</i> piece is missing, so the symptom tells you what to install.</p>
+
+<table>
+  <thead>
+    <tr><th>Installed on top of Chrome's libs</th><th>What the PDF looks like</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Nothing</td><td>Blank page. No text, no error, and the text layer is empty too.</td></tr>
+    <tr><td><code>fontconfig</code> only</td><td>Everything in DejaVu. Latin, Cyrillic, Greek and Arabic print. Emoji, CJK, Hindi and Thai are empty boxes.</td></tr>
+    <tr><td><code>fontconfig fonts-liberation</code></td><td>Arial and Helvetica in Liberation Sans; Times and Georgia in Liberation Serif; Courier in Liberation Mono. Emoji and non-Latin scripts are still boxes.</td></tr>
+    <tr><td>+ <code>fonts-noto-color-emoji</code></td><td>Emoji render in colour.</td></tr>
+    <tr><td>+ <code>fonts-noto-cjk</code></td><td>Chinese, Japanese, Korean render.</td></tr>
+    <tr><td>+ <code>fonts-noto-core</code></td><td>Arabic, Hindi, Thai render.</td></tr>
+  </tbody>
+</table>
+
+<h3>Do not skip fontconfig</h3>
+
+<p><code>--no-install-recommends</code> keeps the image small — and none of the Debian font packages depend on or recommend <code>fontconfig</code>. So it is entirely possible to install fonts and still have no font configuration, which is the thing that tells Chrome that <code>Arial</code> means Liberation Sans.</p>
+
+<p>Without it, two specific failures were reported:</p>
+
+<ul>
+  <li>With <code>fonts-liberation</code> alone, <b>every line came out in Liberation Mono</b> — including the text that was set in Arial and Times New Roman.</li>
+  <li>With all four font packages, <b>every line came out in Noto Sans CJK JP</b>, a Japanese font. That included text set in <code>monospace</code>, which lost its fixed width.</li>
+</ul>
+
+<p>Those images had no <code>/etc/fonts</code> directory at all. Adding <code>fontconfig</code> to the same install line fixed both.</p>
+
+<h2>The one-line fix</h2>
+
+<pre><code>RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends \
+      fontconfig fonts-liberation fonts-noto-color-emoji fonts-noto-cjk fonts-noto-core \
+    &amp;&amp; rm -rf /var/lib/apt/lists/*</code></pre>
+
+<p><code>fonts-liberation</code> is what stands in for Arial, Times New Roman and Courier New. The Noto packages add emoji, CJK, and the scripts covered by <code>noto-core</code>. Leave out the ones your documents do not need — but keep <code>fontconfig</code>.</p>
+
+<h2>Fonts you never installed fall back without a warning</h2>
+
+<p>If your stylesheet asks for <code>Inter</code> and Inter is not in the image, Chrome does not refuse. It prints the text in whatever it falls back to — Liberation Serif, in one test — so a page designed in a sans-serif comes out in a serif.</p>
+
+<p>The cheap mitigation is to end every font list with a generic family:</p>
+
+<pre><code>font-family: Inter, sans-serif;   /* falls back to Liberation Sans, not Serif */</code></pre>
+
+<p>To get the actual font you have two options: install it into the image, or load it with <code>@font-face</code>. If you load it with <code>@font-face</code> and use <code>page.setContent()</code>, <b>relative font URLs do not resolve</b> — you need absolute URLs or base64 data. This catches almost everyone once.</p>
+
+<h3>Adding your own font files</h3>
+
+<pre><code>COPY fonts/*.ttf /usr/local/share/fonts/</code></pre>
+
+<p>In one test Chrome found a font copied there whether or not <code>fc-cache -f</code> was run afterwards. In CSS, use the font's family name (<code>Lato</code>), not the file name (<code>Lato-Regular.ttf</code>).</p>
+
+<h2>The other six failures that look like font problems</h2>
+
+<p>These come from the same class of bug — the renderer did not have what it needed at the moment you called it — but the fix is different.</p>
+
+<table>
+  <thead>
+    <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Colours and shading missing</td><td><code>printBackground</code> defaults to false</td><td>Set <code>printBackground: true</code></td></tr>
+    <tr><td>PDF says "Loading…" or is blank</td><td>Printed before your JS finished</td><td>Wait for a selector you can name, then print</td></tr>
+    <tr><td>Relative images broken</td><td><code>setContent</code> has no base URL</td><td>Navigate to a URL, or use absolute image URLs</td></tr>
+    <tr><td>Lazy image missing</td><td>Image never loaded before printing</td><td><code>loading="eager"</code>, then <code>await img.decode()</code></td></tr>
+    <tr><td>Card or row cut at a page edge</td><td>Browser breaks anywhere by default</td><td><code>break-inside: avoid</code> on the block</td></tr>
+    <tr><td>PDF is about 4× bigger than expected</td><td>Puppeteer's tagged default</td><td><code>tagged: false</code></td></tr>
+  </tbody>
+</table>
+
+<h3>The one that is easy to get wrong: waiting</h3>
+
+<p><code>page.pdf()</code> prints what exists at the moment of the call. It does not wait for your JavaScript.</p>
+
+<p>One test built a page that fills its content 1.5 seconds after load. Printing right after <code>goto</code> produced a PDF that said "Loading..." and nothing else. Printing after <code>await page.waitForSelector("#ready")</code> contained the real text. Both Puppeteer and Playwright behaved identically.</p>
+
+<p>So wait for a thing you can name: a selector, a response, or a flag your app sets. <code>networkidle</code> is tempting and has its own problems — it never fires on a page that keeps a connection open, and it fires too early on others.</p>
+
+<h3>A note on fonts.ready</h3>
+
+<p>Puppeteer's <code>page.pdf()</code> waits for fonts by default. Playwright's documentation does not say it does. One team tried to reproduce a missing webfont by serving it with a 1,500 ms delay and printing immediately — the font was embedded in all six PDFs anyway. So <code>await page.evaluate(() => document.fonts.ready)</code> may be belt-and-braces rather than load-bearing. It costs nothing, so most people call it. I would not rely on it as your only guarantee.</p>
+
+<h2>How to check what you actually got</h2>
+
+<pre><code>fc-match Arial        # what "Arial" resolves to
+pdffonts invoice.pdf  # fonts embedded in the finished PDF</code></pre>
+
+<p>Neither is the whole story:</p>
+
+<ul>
+  <li><code>fc-match</code> needs <code>fontconfig</code>, and it does not always agree with Chrome. It answered "Noto Sans" for Inter in one test while Chrome printed that text in Liberation Serif.</li>
+  <li><code>pdffonts</code> lists most fonts, but Chrome embeds colour emoji and CJK as Type 3 fonts, which it shows as <code>[none]</code>.</li>
+</ul>
+
+<div class="note"><b>The only reliable check:</b> print one page containing every script and text style you actually use, then look at it. A text-extraction test passes on a PDF full of empty boxes, because the character codes are still there.</div>
+
+<h2>The short version</h2>
+
+<ol>
+  <li>Install <code>fontconfig</code> plus the fonts you need. Never install fonts without <code>fontconfig</code>.</li>
+  <li>End every font list with a generic family.</li>
+  <li><code>printBackground: true</code>, always.</li>
+  <li>Wait for a named selector before printing, not for a timeout.</li>
+  <li>Look at the PDF. Do not grep it.</li>
+</ol>
+
+<div class="cta">
+  <h3>If you generate documents rather than read them</h3>
+  <p style="margin:0 0 4px;color:#4b5268">I also wrote up the seven layout defects that hit HTML invoices — table headers vanishing on page two, totals splitting across a page break, A4 printed as Letter. Each with the CSS that fixes it.</p>
+  <a class="btn" href="why-invoice-prints-wrong.html">Read the layout guide</a>
+  <a class="btn" href="generator.html" style="background:#eef1f9;color:#414963">Open the PDF generator</a>
+</div>
+
+<footer>
+  MIT licensed · <a href="https://github.com/gem3match-dev/match3-canvas-engine">source on GitHub</a>
+</footer>
+
+</div>
+
+<div id="view-count" style="text-align:center;font-size:13px;color:#8890a6;margin-top:16px"></div>
+<script>
+(function(){
+  fetch('https://abacus.jasoncameron.dev/hit/gem3match-tools/chrome-pdf-fonts')
+    .then(function(r){return r.json();})
+    .then(function(d){
+      var el=document.getElementById('view-count');
+      if(el && d && typeof d.value==='number'){
+        el.textContent = d.value + (d.value===1 ? ' view' : ' views');
+      }
+    })
+    .catch(function(){});
+})();
+</script>
+</body>
+</html>
