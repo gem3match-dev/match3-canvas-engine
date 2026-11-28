@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why your HTML invoice prints wrong — 7 layout defects and the CSS that fixes them</title>
+<meta name="description" content="Table headers that vanish on page two, totals that split across a page break, A4 printed as Letter. Seven concrete defects in HTML-to-PDF invoices, each with the CSS that fixes it.">
+<style>
+  :root{--bg:#edf0f8;--card:#fff;--accent:#5b7cfa;--ink:#1c2033;--muted:#8890a6;--line:#e2e7f3}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:46px 20px 90px}
+  h1{font-size:30px;line-height:1.28;margin:0 0 12px;font-weight:700;letter-spacing:-.3px}
+  .lede{font-size:17px;color:#4b5268;margin:0 0 8px}
+  .meta{font-size:13.5px;color:var(--muted);margin-bottom:34px}
+  h2{font-size:20px;margin:42px 0 10px;font-weight:650;letter-spacing:-.1px}
+  h2 .num{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;background:var(--accent);color:#fff;border-radius:7px;font-size:13px;margin-right:9px;vertical-align:2px}
+  h3{font-size:15.5px;margin:22px 0 8px;font-weight:650;color:#2c3346}
+  p{margin:0 0 14px}
+  ul,ol{margin:0 0 14px;padding-left:22px}
+  li{margin-bottom:7px}
+  pre{background:#1e2233;color:#e6e9f5;padding:15px 18px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:0 0 16px}
+  code{font-family:"SF Mono",Menlo,Consolas,monospace}
+  p code,li code{background:#eef1f9;color:#3a4a8a;padding:1.5px 6px;border-radius:5px;font-size:14px}
+  .bad{border-left:3px solid #e05a7a;background:#fdf4f6;padding:11px 16px;border-radius:0 8px 8px 0;margin:0 0 14px;font-size:15px}
+  .bad b{color:#c03d5e}
+  .good{border-left:3px solid #2f9e6f;background:#f2fbf7;padding:11px 16px;border-radius:0 8px 8px 0;margin:0 0 14px;font-size:15px}
+  .good b{color:#1e7a52}
+  .note{background:#f7f9fe;border-left:3px solid var(--accent);padding:13px 18px;border-radius:0 8px 8px 0;margin:20px 0;font-size:15px;color:#3a4056}
+  .cta{background:var(--card);border-radius:14px;padding:26px 28px;box-shadow:0 1px 3px rgba(20,30,80,.07);margin:44px 0 0}
+  .cta h3{margin-top:0;font-size:17px}
+  .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:11px 20px;font-weight:650;font-size:15px;margin-top:8px}
+  .btn:hover{filter:brightness(1.06)}
+  table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:14.5px}
+  th{background:#eef1f9;text-align:left;padding:9px 12px;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;color:#4b5268}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  footer{margin-top:44px;font-size:13.5px;color:var(--muted)}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Why your HTML invoice prints wrong</h1>
+<p class="lede">Seven layout defects that show up in every HTML-to-PDF invoice, and the CSS that fixes each one.</p>
+<p class="meta">Written after building one. Every defect below is one I hit, with the symptom first and the fix second.</p>
+
+<p>You design an invoice in the browser. It looks right. You print it, or hand it to a PDF renderer, and something is off — a table header missing on page two, a total split across a page break, margins that were fine on screen now pushing text against the paper edge.</p>
+
+<p>The reason is simple and worth stating once: <b>a print engine implements a different subset of CSS than a screen renderer.</b> The modern layout features you reach for on the web are exactly the ones with patchy or absent print support.</p>
+
+<p>Here are the seven that actually bite.</p>
+
+<h2><span class="num">1</span>The table header vanishes on page two</h2>
+
+<p>This is the single most common defect in a multi-page invoice. A line-item table runs past one page, and page two becomes a wall of unlabelled numbers.</p>
+
+<div class="bad"><b>Symptom.</b> Page one has a proper header row. Page two starts straight into data.</div>
+
+<p>The fix is markup, not styling. Put the header in <code>&lt;thead&gt;</code>, the rows in <code>&lt;tbody&gt;</code>, and the print engine repeats the header on every page automatically:</p>
+
+<pre><code>&lt;table class="items"&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th&gt;Description&lt;/th&gt;&lt;th&gt;Qty&lt;/th&gt;&lt;th&gt;Unit&lt;/th&gt;&lt;th&gt;Amount&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;td&gt;Consulting&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;150.00&lt;/td&gt;&lt;td&gt;1,500.00&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</code></pre>
+
+<p>Two things break it, both inherited from a screen stylesheet:</p>
+
+<ul>
+  <li><b><code>position: sticky</code> on the header row.</b> It does nothing in print, and it takes the header out of the repeat path. Scope it to <code>@media screen</code>.</li>
+  <li><b>Divs pretending to be a table.</b> A flexbox grid of rows has no header group to repeat. If it is tabular data, use a table. Print is the one context where the semantic markup is also the pragmatic choice.</li>
+</ul>
+
+<h2><span class="num">2</span>Margins faked with body padding</h2>
+
+<div class="bad"><b>Symptom.</b> Margins look correct on screen and wrong on paper. Text sits flush against the paper edge, or the same margin appears twice.</div>
+
+<p>The most common mistake is faking margins with <code>body { padding: 40px }</code>. Padding scrolls with content; page margins do not. Set the page box:</p>
+
+<pre><code>@page {
+  size: A4;
+  margin: 18mm 16mm 22mm 16mm;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font: 10pt/1.45 "Inter", system-ui, sans-serif;
+}</code></pre>
+
+<p>Use <code>pt</code> and <code>mm</code> here, not <code>px</code>. Print units are absolute and mean the same thing regardless of the device pixel ratio the renderer happens to use. Your screen stylesheet can carry on using <code>rem</code>.</p>
+
+<p>And pick <b>one</b> place for margins: the PDF render call, a CSS <code>@page</code> rule, or body padding. Margins set in two places add up, and margins set in none put text right against the paper edge.</p>
+
+<h2><span class="num">3</span>The total block splits across a page break</h2>
+
+<div class="bad"><b>Symptom.</b> "Subtotal" at the bottom of page one, "Total due" at the top of page two. This is the failure customers actually notice and email you about.</div>
+
+<p>Wrap the whole summary once, and only once:</p>
+
+<pre><code>.summary {
+  break-inside: avoid;
+  margin-top: 8mm;
+}
+
+/* do NOT also put break-inside: avoid on .totals or .payment-terms */</code></pre>
+
+<p>The rule that matters: <code>break-inside: avoid</code> is a <i>request</i>, and it is dropped whenever the box cannot fit on a page of its own. So keep the wrapper comfortably short. If your summary includes payment terms, bank details and a legal mention, it can approach a full page — at which point the avoid does nothing and you are back to a split total, with no warning.</p>
+
+<p>If it is getting tall, split it deliberately: keep the numbers in the <code>avoid</code> wrapper, let the boilerplate flow after it. To stop the summary landing alone on a final page, pull it up with the table:</p>
+
+<pre><code>.items { break-after: avoid; }</code></pre>
+
+<h2><span class="num">4</span>A4 printed as US Letter, or the reverse</h2>
+
+<div class="bad"><b>Symptom.</b> Content is scaled down slightly, or clipped on the right. The layout looked correct in your tool.</div>
+
+<p>A4 is 210 × 297 mm. US Letter is 216 × 279 mm — wider and shorter. If you design to the edges of one, you clip on the other. Puppeteer defaults to US Letter; your European customers print on A4.</p>
+
+<p>Design to the intersection instead:</p>
+
+<ul>
+  <li><b>Width:</b> the narrower page is A4 at 210 mm. With 16 mm side margins that leaves 178 mm of content. Cap your container at <code>max-width: 178mm</code> and nothing overflows on either.</li>
+  <li><b>Height:</b> the shorter page is Letter. Never rely on a fixed content height, and never build a footer by absolutely positioning something at a hardcoded <code>top</code>. Let content flow and let the engine break it.</li>
+</ul>
+
+<p>Then let the format be a render-time parameter rather than a stylesheet fork:</p>
+
+<pre><code>const pdf = await client.render({
+  url: signedInvoiceUrl(invoice.id),
+  format: customer.country === "US" ? "Letter" : "A4",
+  margin: { top: "18mm", right: "16mm", bottom: "22mm", left: "16mm" }
+});</code></pre>
+
+<p>One template, one stylesheet, two page sizes.</p>
+
+<h2><span class="num">5</span>A line item splits mid-row</h2>
+
+<div class="bad"><b>Symptom.</b> One item's description occupies the bottom of page one and its amount appears at the top of page two.</div>
+
+<p>Keep <code>break-inside: avoid</code> on <b>rows</b>, not on <code>tbody</code>:</p>
+
+<pre><code>tr { break-inside: avoid; }</code></pre>
+
+<p>On rows it stops a single line item from splitting mid-cell. On <code>tbody</code> it asks the engine to keep the entire body together, which for a sixty-line invoice is impossible — and an impossible <code>avoid</code> is silently dropped.</p>
+
+<p>Text blocks get the usual treatment:</p>
+
+<pre><code>p  { orphans: 3; widows: 3; }
+h2 { break-after: avoid; }</code></pre>
+
+<h2><span class="num">6</span>The footer prints over your last table row</h2>
+
+<div class="bad"><b>Symptom.</b> The page-number footer from <code>header_html</code>/<code>footer_html</code> is drawn on top of the final line items.</div>
+
+<p>A footer template paints <i>into the margin</i> and does not affect layout. Its height is not accounted for anywhere. So the page margin has to be at least as tall as the footer. If it is not, the footer prints on top of your content — which is exactly what the asymmetric <code>22mm</code> bottom margin in step 2 was reserving.</p>
+
+<p>Three things about header and footer templates that cost people an afternoon each:</p>
+
+<ol>
+  <li><b>They do not inherit your CSS.</b> Not your fonts, not your colours, not your variables. Style them inline, in the template itself.</li>
+  <li><b>They have no page margin of their own.</b> They span the full paper width, so add the horizontal padding yourself or they will sit flush against the paper edge.</li>
+  <li><b>They do not push your content.</b> Reserve the space in the page margin.</li>
+</ol>
+
+<h2><span class="num">7</span>Page numbers that never appear</h2>
+
+<div class="bad"><b>Symptom.</b> You added <code>@page { @bottom-center { content: counter(page) } }</code> and nothing rendered.</div>
+
+<p>Chromium does not support <code>content: counter(page)</code> in <code>@page</code> margin boxes. Every "add page numbers with pure CSS" answer you find either targets Paged.js or does not work in the engine you are actually using.</p>
+
+<p>Page numbers come from the render call:</p>
+
+<pre><code>const pdf = await client.render({
+  url: signedInvoiceUrl(invoice.id),
+  format: "A4",
+  margin: { top: "18mm", bottom: "22mm" },
+  footer_html: `&lt;div style="font:8pt sans-serif;width:100%;padding:0 16mm;color:#6b7280"&gt;
+                  {page} / {total}
+                &lt;/div&gt;`
+});</code></pre>
+
+<h2>The habit that catches all seven</h2>
+
+<p>The most expensive habit is checking your template in a browser and assuming the PDF matches. It frequently does not.</p>
+
+<p><b>Render to an actual PDF on every change, and check page two.</b> Most of these defects only exist on page two, or on the third page of a long invoice. A template that looks perfect with four line items can break with forty.</p>
+
+<p>If you want a starting point that already has the page box, the repeating header, the row-level breaks and the reserved footer margin wired up, the tool below is what I built after hitting all seven of these.</p>
+
+<div class="cta">
+  <h3>PDF Template Generator</h3>
+  <p style="margin:0 0 4px;color:#4b5268">A single 14 KB HTML file. Fill the form, watch the A4 page update, export. The CSS above is already in it, and the source is commented so you can see where each rule sits.</p>
+  <a class="btn" href="generator.html">Open the generator</a>
+  <a class="btn" href="pdf-template-generator-v1.zip" download style="background:#eef1f9;color:#414963">Download the ZIP (42 KB)</a>
+</div>
+
+<footer>
+  MIT licensed · <a href="https://github.com/gem3match-dev/match3-canvas-engine">source on GitHub</a>
+</footer>
+
+</div>
+
+<div id="view-count" style="text-align:center;font-size:13px;color:#8890a6;margin-top:16px"></div>
+<script>
+(function(){
+  fetch('https://abacus.jasoncameron.dev/hit/gem3match-tools/why-invoice-prints-wrong')
+    .then(function(r){return r.json();})
+    .then(function(d){
+      var el=document.getElementById('view-count');
+      if(el && d && typeof d.value==='number'){
+        el.textContent = d.value + (d.value===1 ? ' view' : ' views');
+      }
+    })
+    .catch(function(){});
+})();
+</script>
+</body>
+</html>
