@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF Template Generator</title>
+<style>
+  :root{--bg:#eef1f8;--card:#fff;--accent:#5b7cfa;--ink:#1c2033;--muted:#8890a6;--line:#e2e7f3}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:9}
+  header .mark{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+  header h1{font-size:15px;margin:0;font-weight:650}
+  header .sub{font-size:12px;color:var(--muted);margin-left:auto}
+  .layout{display:grid;grid-template-columns:396px 1fr;min-height:calc(100vh - 56px)}
+  .panel{background:#fff;border-right:1px solid var(--line);padding:18px 18px 40px;overflow-y:auto;max-height:calc(100vh - 56px)}
+  .preview{background:#e6eaf5;padding:24px;overflow:auto;display:flex;justify-content:center;align-items:flex-start}
+  fieldset{border:0;padding:0;margin:0 0 18px}
+  legend{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:650;padding:0 0 8px}
+  label{display:block;font-size:12px;color:#5a6076;margin-bottom:4px;font-weight:550}
+  input[type=text],input[type=number],textarea{width:100%;border:1px solid var(--line);background:#fafbff;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;color:var(--ink);transition:.15s}
+  input:focus,textarea:focus{border-color:var(--accent);background:#fff;outline:none;box-shadow:0 0 0 3px rgba(91,124,250,.12)}
+  textarea{resize:vertical;min-height:56px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 58px 82px 32px;gap:7px;align-items:end;margin-bottom:8px}
+  .row3 .del{background:#fdeef1;color:#e05a7a;border:0;border-radius:8px;height:34px;cursor:pointer;font-size:16px;line-height:1}
+  .row3 .del:hover{background:#fbdde4}
+  button{font:inherit;cursor:pointer;border-radius:9px;border:0;padding:9px 14px;font-weight:600;font-size:13px}
+  .primary{background:var(--accent);color:#fff;width:100%;padding:11px}
+  .primary:hover{filter:brightness(1.06)}
+  .ghost{background:#eef1f9;color:#414963}
+  .ghost:hover{background:#e5e9f6}
+  .add{background:#eef1f9;color:var(--accent);font-size:12.5px;padding:7px 12px}
+  .btns{display:flex;gap:8px;margin-top:8px}
+  .sheet{width:794px;min-height:1123px;background:#fff;box-shadow:0 4px 24px rgba(24,36,86,.13);padding:68px 60px 56px;position:relative;font-size:13.2px;line-height:1.5;color:#1c2033}
+  .s-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #5b7cfa;padding-bottom:14px}
+  .s-brand{display:flex;gap:12px;align-items:center}
+  .s-logo{width:52px;height:52px;border-radius:11px;background:#5b7cfa;color:#fff;display:grid;place-items:center;font-weight:700;font-size:19px;letter-spacing:.5px}
+  .s-brand h2{font-size:16.5px;margin:0;font-weight:700}
+  .s-brand p{margin:2px 0 0;font-size:10.5px;color:#8890a6;letter-spacing:.3px}
+  .s-meta{text-align:right;font-size:11.5px;color:#4b5268;line-height:1.7}
+  .s-meta .doctype{display:block;font-size:14px;font-weight:700;color:#1c2033;letter-spacing:1.2px;margin-bottom:5px}
+  .s-meta b{color:#1c2033}
+  .s-parties{display:flex;gap:16px;margin-top:20px}
+  .s-card{flex:1;background:#f5f7fd;border-radius:9px;padding:12px 14px;min-height:84px}
+  .s-card span{display:block;font-size:9px;letter-spacing:.9px;color:#8890a6;text-transform:uppercase;margin-bottom:6px;font-weight:650}
+  .s-card strong{display:block;font-size:12.5px;margin-bottom:3px;font-weight:650}
+  .s-card em{font-style:normal;font-size:11px;color:#4b5268;line-height:1.55;white-space:pre-line}
+  table.items{width:100%;border-collapse:collapse;margin-top:22px}
+  table.items th{background:#eef1f9;font-size:9.5px;letter-spacing:.7px;text-transform:uppercase;color:#4b5268;text-align:left;padding:9px 11px;font-weight:650}
+  table.items th.n,table.items td.n{text-align:right;white-space:nowrap}
+  table.items td{padding:9px 11px;border-bottom:1px solid #e9edf7;font-size:11.8px;vertical-align:top}
+  table.items td .desc-note{display:block;font-size:10px;color:#8890a6;margin-top:2px}
+  table.totals{margin-left:auto;width:47%;margin-top:14px;border-collapse:collapse}
+  table.totals td{padding:5px 10px;font-size:12px;border:0}
+  table.totals td.n{text-align:right;white-space:nowrap}
+  table.totals tr.grand td{border-top:2.5px solid #5b7cfa;font-weight:700;font-size:13.5px;padding-top:9px}
+  .s-notes{margin-top:24px;font-size:10.8px;color:#4b5268;line-height:1.65;background:#fafbff;border-left:3px solid #5b7cfa;padding:11px 14px;border-radius:0 7px 7px 0;white-space:pre-line}
+  .s-sign{display:flex;gap:44px;margin-top:46px}
+  .s-sign div{flex:1;border-top:1px solid #b9c0d4;padding-top:7px;font-size:10.5px;color:#8890a6}
+  .s-foot{position:absolute;bottom:26px;left:60px;right:60px;font-size:9.4px;color:#a3a9bb;border-top:1px solid #e9edf7;padding-top:7px;display:flex;justify-content:space-between}
+  @media print{body{background:#fff}header,.panel{display:none!important}.layout{display:block}.preview{padding:0;background:#fff}.sheet{box-shadow:none;width:auto;min-height:auto;padding:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">PDF</div>
+  <h1>PDF Template Generator</h1>
+  <span class="sub">Fill the form &middot; live preview &middot; export A4 PDF</span>
+</header>
+
+<div class="layout">
+  <aside class="panel">
+    <fieldset>
+      <legend>Document</legend>
+      <div class="row">
+        <div><label>Type</label><input type="text" id="f_docType" value="INVOICE"></div>
+        <div><label>Number</label><input type="text" id="f_docNo" value="INV-2026-0142"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label>Date</label><input type="text" id="f_date" value="2026-11-29"></div>
+        <div><label>Due</label><input type="text" id="f_due" value="2026-12-13"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Your Company</legend>
+      <div class="row">
+        <div><label>Logo initials</label><input type="text" id="f_logoText" value="NB" maxlength="3"></div>
+        <div><label>Company name</label><input type="text" id="f_company" value="Northbridge Studio Ltd"></div>
+      </div>
+      <div style="margin-top:10px"><label>Tagline</label><input type="text" id="f_companySub" value="Design &amp; Document Systems"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Client</legend>
+      <div><label>Name</label><input type="text" id="f_clientName" value="Meridian Trading Co."></div>
+      <div style="margin-top:10px"><label>Address</label><textarea id="f_clientAddr">18 Harbour Road, Suite 2204
+Hong Kong SAR</textarea></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Reference</legend>
+      <div><label>Project</label><input type="text" id="f_project" value="Q4 Document Automation"></div>
+      <div style="margin-top:10px"><label>Note</label><input type="text" id="f_projectNote" value="Template rebuild + generator handover"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Line items</legend>
+      <div id="items"></div>
+      <button class="add" id="addItem" type="button">+ Add item</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Totals</legend>
+      <div class="row">
+        <div><label>Currency</label><input type="text" id="f_currency" value="$"></div>
+        <div><label>Tax %</label><input type="number" id="f_tax" value="0" min="0" step="0.1"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Footer</legend>
+      <div><label>Notes</label><textarea id="f_notes">Payment due within 14 days. Generator runs locally; source code includes comments.</textarea></div>
+      <div style="margin-top:10px"><label>Footer line</label><input type="text" id="f_footer" value="Northbridge Studio Ltd &middot; hello@northbridge.example"></div>
+    </fieldset>
+
+    <button class="primary" id="export">Export A4 PDF</button>
+    <div class="btns">
+      <button class="ghost" id="loadSample" style="flex:1">Load sample</button>
+      <button class="ghost" id="reset" style="flex:1">Reset</button>
+    </div>
+  </aside>
+
+  <main class="preview">
+    <div class="sheet" id="sheet"></div>
+  </main>
+</div>
+
+<script>
+/* PDF Template Generator - single file, no dependencies.
+   Data -> A4 sheet -> print dialog -> clean printable PDF. */
+
+var DEFAULT_ITEMS = [
+  { description: 'Invoice template rebuild from reference PDF', note: 'Layout, logo placement, fonts, tables matched', qty: 1, price: 120 },
+  { description: 'Data-entry web form (names, addresses, line items)', note: 'Validated fields, live totals', qty: 1, price: 90 },
+  { description: 'Additional template variant', note: '', qty: 2, price: 30 },
+  { description: 'Usage documentation & handover call', note: '', qty: 1, price: 25 }
+];
+
+var items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function money(n) {
+  var cur = document.getElementById('f_currency').value || '$';
+  return cur + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function val(id) { return document.getElementById(id).value; }
+
+function renderItemEditor() {
+  var host = document.getElementById('items');
+  host.innerHTML = '';
+  items.forEach(function (it, i) {
+    var row = document.createElement('div');
+    row.className = 'row3';
+    row.innerHTML =
+      '<input type="text" data-i="' + i + '" data-k="description" value="' + esc(it.description) + '" placeholder="Description">' +
+      '<input type="number" data-i="' + i + '" data-k="qty" value="' + (it.qty || 1) + '" min="1" title="Qty">' +
+      '<input type="number" data-i="' + i + '" data-k="price" value="' + (it.price || 0) + '" step="0.01" title="Price">' +
+      '<button class="del" data-del="' + i + '" type="button" title="Remove">&times;</button>';
+    host.appendChild(row);
+  });
+  host.querySelectorAll('input').forEach(function (el) {
+    el.addEventListener('input', function () {
+      var i = +el.getAttribute('data-i'), k = el.getAttribute('data-k');
+      items[i][k] = (k === 'description') ? el.value : Number(el.value || 0);
+      draw();
+    });
+  });
+  host.querySelectorAll('[data-del]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (items.length <= 1) return;
+      items.splice(+b.getAttribute('data-del'), 1);
+      renderItemEditor(); draw();
+    });
+  });
+}
+
+function draw() {
+  var rows = items.map(function (it) {
+    var qty = Number(it.qty || 1), price = Number(it.price || 0);
+    return '<tr>' +
+      '<td>' + esc(it.description) + (it.note ? '<span class="desc-note">' + esc(it.note) + '</span>' : '') + '</td>' +
+      '<td class="n">' + qty + '</td>' +
+      '<td class="n">' + money(price) + '</td>' +
+      '<td class="n">' + money(qty * price) + '</td>' +
+      '</tr>';
+  }).join('');
+
+  var subtotal = items.reduce(function (s, it) { return s + Number(it.qty || 1) * Number(it.price || 0); }, 0);
+  var taxRate = Number(val('f_tax') || 0);
+  var tax = subtotal * taxRate / 100;
+  var grand = subtotal + tax;
+
+  var totals = '<tr><td>Subtotal</td><td class="n">' + money(subtotal) + '</td></tr>';
+  if (taxRate > 0) totals += '<tr><td>Tax (' + taxRate + '%)</td><td class="n">' + money(tax) + '</td></tr>';
+  totals += '<tr class="grand"><td>Total Due</td><td class="n">' + money(grand) + '</td></tr>';
+
+  document.getElementById('sheet').innerHTML =
+    '<div class="s-head">' +
+      '<div class="s-brand">' +
+        '<div class="s-logo">' + esc(val('f_logoText')) + '</div>' +
+        '<div><h2>' + esc(val('f_company')) + '</h2><p>' + esc(val('f_companySub')) + '</p></div>' +
+      '</div>' +
+      '<div class="s-meta">' +
+        '<span class="doctype">' + esc(val('f_docType')) + '</span>' +
+        'No. <b>' + esc(val('f_docNo')) + '</b><br>' +
+        'Date: ' + esc(val('f_date')) + '<br>' +
+        'Due: ' + esc(val('f_due')) +
+      '</div>' +
+    '</div>' +
+    '<div class="s-parties">' +
+      '<div class="s-card"><span>Billed To</span><strong>' + esc(val('f_clientName')) + '</strong>' +
+        '<em>' + esc(val('f_clientAddr')) + '</em></div>' +
+      '<div class="s-card"><span>Project / Reference</span><strong>' + esc(val('f_project')) + '</strong>' +
+        '<em>' + esc(val('f_projectNote')) + '</em></div>' +
+    '</div>' +
+    '<table class="items"><thead><tr>' +
+      '<th style="width:44%">Description</th><th class="n" style="width:12%">Qty</th>' +
+      '<th class="n" style="width:18%">Unit Price</th><th class="n" style="width:26%">Amount</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<table class="totals"><tbody>' + totals + '</tbody></table>' +
+    '<div class="s-notes"><b>Notes.</b> ' + esc(val('f_notes')) + '</div>' +
+    '<div class="s-sign"><div>Authorised signature</div><div>Date</div></div>' +
+    '<div class="s-foot"><span>' + esc(val('f_footer')) + '</span><span>Page 1 of 1</span></div>';
+}
+
+['f_docType','f_docNo','f_date','f_due','f_logoText','f_company','f_companySub',
+ 'f_clientName','f_clientAddr','f_project','f_projectNote','f_currency','f_tax',
+ 'f_notes','f_footer'].forEach(function (id) {
+  document.getElementById(id).addEventListener('input', draw);
+});
+
+document.getElementById('addItem').addEventListener('click', function () {
+  items.push({ description: '', note: '', qty: 1, price: 0 });
+  renderItemEditor(); draw();
+});
+
+document.getElementById('loadSample').addEventListener('click', function () {
+  items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+  renderItemEditor(); draw();
+});
+
+document.getElementById('reset').addEventListener('click', function () {
+  items = [{ description: '', note: '', qty: 1, price: 0 }];
+  renderItemEditor(); draw();
+});
+
+document.getElementById('export').addEventListener('click', function () {
+  window.print();
+});
+
+renderItemEditor();
+draw();
+</script>
+</body>
+</html>
