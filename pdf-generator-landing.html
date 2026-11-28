@@ -86,5 +86,24 @@
     MIT licensed · <a href="https://github.com/gem3match-dev/match3-canvas-engine" style="color:#5b7cfa">source on GitHub</a>
   </footer>
 </div>
+
+<div id="view-count" style="text-align:center;font-size:13px;color:#8890a6;margin-top:18px"></div>
+<script>
+(function(){
+  var NS='gem3match-tools', KEY='pdfgen-landing';
+  var base='https://abacus.jasoncameron.dev';
+  // 自增一次（每个真实访问算一次）
+  fetch(base+'/hit/'+NS+'/'+KEY)
+    .then(function(r){return r.json();})
+    .then(function(d){
+      var el=document.getElementById('view-count');
+      if(el && d && typeof d.value==='number'){
+        el.textContent = d.value + (d.value===1 ? ' visit' : ' visits');
+      }
+    })
+    .catch(function(){});
+})();
+</script>
+
 </body>
 </html>
