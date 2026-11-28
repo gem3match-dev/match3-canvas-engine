@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三消游戏最容易踩的三个坑 | Match3 引擎</title>
+<meta name="description" content="三消游戏实现中最容易踩的三个坑：可走步检测忘了换回、洗牌不兜底、属性色相未归一化。附完整代码对比和踩坑经验。">
+<meta name="keywords" content="三消游戏,match3,消除游戏算法,可走步检测,洗牌兜底,Canvas 游戏">
+<meta property="og:title" content="三消游戏最容易踩的三个坑 | Match3 引擎">
+<meta property="og:description" content="三消游戏实现中最容易踩的三个坑：可走步检测忘了换回、洗牌不兜底、属性色相未归一化。附完整代码对比和踩坑经验。">
+<meta property="og:type" content="article">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#edf0f8;color:#262a3a;line-height:1.75}
+.wrap{max-width:780px;margin:0 auto;padding:0 24px}
+header{padding:56px 0 32px;border-bottom:1px solid #e2e6f2;margin-bottom:36px}
+h1{font-size:34px;font-weight:800;letter-spacing:-.4px;margin-bottom:12px;line-height:1.3}
+.meta{color:#8890a6;font-size:14px}
+article{background:#fff;border-radius:16px;padding:40px 36px;box-shadow:0 2px 16px rgba(91,124,250,.07);margin-bottom:28px}
+h2{font-size:22px;margin:32px 0 14px;font-weight:750}
+h2:first-child{margin-top:0}
+h3{font-size:17px;margin:24px 0 10px;font-weight:700}
+p{color:#4a5066;margin-bottom:14px}
+ul,ol{margin:10px 0 16px 24px;color:#4a5066}
+li{margin-bottom:8px}
+pre{background:#f7f8fc;border-left:3px solid #5b7cfa;border-radius:8px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:14px 0}
+code{font-family:"SF Mono",Consolas,monospace;color:#3a4060;background:#f2f4fa;padding:1px 5px;border-radius:4px;font-size:.92em}
+pre code{background:none;padding:0}
+strong{color:#262a3a;font-weight:700}
+a{color:#5b7cfa;text-decoration:none}
+a:hover{text-decoration:underline}
+blockquote{border-left:3px solid #d8dff0;padding-left:18px;color:#6a7086;margin:16px 0;font-style:italic}
+.back{display:inline-block;margin-bottom:20px;color:#5b7cfa;font-size:14px}
+footer{text-align:center;padding:40px 0;color:#8890a6;font-size:13.5px}
+.cta{background:#fff;border-radius:16px;padding:28px;text-align:center;box-shadow:0 2px 16px rgba(91,124,250,.07)}
+.btn{display:inline-block;background:#5b7cfa;color:#fff;padding:12px 26px;border-radius:10px;font-weight:600;margin:6px}
+.btn:hover{background:#4a6ae8;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="./index.html">← 返回首页</a>
+  <h1>三消游戏最容易踩的三个坑</h1>
+  <div class="meta">独立开发者 · 微信小游戏《宝石三连》作者</div>
+</header>
+<article>
+<blockquote>写三消的人很多，但能一次写对的很少。这篇把我踩过的三个坑和正确做法写清楚。</blockquote>
+<h2>一、可走步检测忘了换回</h2>
+<p><code>_hasPossibleMove()</code> 要让玩家知道"还有没有得走"。常见写法是遍历所有相邻格子、试换一次、看是否产生三连。</p>
+<p>问题在这：<strong>试换之后必须换回去</strong>。忘了换回，棋盘状态就被污染了，玩家会看到图形凭空变化，后面所有判断全错。</p>
+<pre><code>// 错误：试换后不还原
+swap(a, b);
+if (hasMatch()) return true;   // 棋盘已被污染
+<p>// 正确：无论结果如何都要换回 swap(a, b); const matched = hasMatch(); swap(a, b);                     // 必须还原 if (matched) return true; </code></pre></p>
+<p>我第一次写就是漏了这句话，结果棋盘玩到一半会莫名多出三连，排查了两小时。</p>
+<h2>二、洗牌不兜底</h2>
+<p>棋盘无解时必须重排。很多人用 Fisher-Yates 洗完就完事——<strong>但洗完仍可能无解</strong>。</p>
+<p>正确做法是洗完跑一次可走步检测，false 就递归再洗：</p>
+<pre><code>function reshuffleSilent() {
+  do {
+    fisherYates(board);
+  } while (!hasPossibleMove());
+}
+</code></pre>
+<p>另外要<strong>静默</strong>洗牌，不弹提示。玩家看到棋盘变了但不该被打断。</p>
+<h2>三、属性色相未归一化</h2>
+<p>宝石类型判定如果直接用 RGB 距离比较，遇到高光或渐变叠加会误判成不同类型——看起来是同色，代码认为不是。</p>
+<p>用色相归一化能稳定判定：</p>
+<pre><code>const chroma = (c) =&gt; (Math.max(...c) - Math.min(...c)) || 1;
+const norm = (c) =&gt; (c - Math.min(...c)) / chroma(c);
+</code></pre>
+<p>减最小值、除以色差，把亮度差异消掉，只保留色相信息。</p>
+<h2>关于这份实现</h2>
+<p>上面这些坑的完整解法，我整理成了一个纯 Canvas 2D 手写引擎：</p>
+<ul><li>零第三方依赖、零图片资源，整包 21.5 KB</li>
+<li>1430 行代码，含中文注释</li>
+<li>61 项自动化测试（引擎 51 项 + 全流程 10 项）全部通过</li>
+<li>微信小游戏类目审核已通过</li></ul>
+<p>完整源码（MIT 开源，可先看代码）：<a href="https://github.com/gem3match-dev/match3-canvas-engine">match3-canvas-engine</a></p>
+<p>如果需要含软著申请材料、上架流程文档的完整包，以及可直接二次开发上架的工程文件： <a href="https://afdian.com/a/minigame-dev">爱发电 · 宝石三连完整源码</a></p>
+<p>---</p>
+<p>如果这篇帮你省下了排查时间，欢迎 star。</p>
+</article>
+<div class="cta">
+  <p style="margin-bottom:14px"><strong>完整三消引擎源码</strong>（MIT 开源，可先看代码）</p>
+  <a class="btn" href="https://github.com/gem3match-dev/match3-canvas-engine">查看 GitHub 源码</a>
+  <a class="btn" href="https://afdian.com/a/minigame-dev">获取完整源码包</a>
+</div>
+<footer>独立开发者 · 微信小游戏《宝石三连》作者</footer>
+</div>
+</body>
+</html>
