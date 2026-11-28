@@ -696,5 +696,21 @@ class Match3 {
   tick();
 })();
 </script>
+
+<div id="view-count" style="text-align:center;font-size:13px;color:#8890a6;margin-top:16px"></div>
+<script>
+(function(){
+  fetch('https://abacus.jasoncameron.dev/hit/gem3match-tools/match3-demo')
+    .then(function(r){return r.json();})
+    .then(function(d){
+      var el=document.getElementById('view-count');
+      if(el && d && typeof d.value==='number'){
+        el.textContent = d.value + (d.value===1 ? ' view' : ' views');
+      }
+    })
+    .catch(function(){});
+})();
+</script>
+
 </body>
 </html>
