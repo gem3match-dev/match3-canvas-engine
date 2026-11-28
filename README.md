@@ -2,6 +2,10 @@
 
 
 > **在线站点（可直接看效果）：https://gem3match-dev.github.io/match3-canvas-engine/**
+>
+> **买完整源码 · $19 USD** → https://www.paypal.com/invoice/p/#INV2-5E3P-B4F7-47WL-UERJ
+>
+> 引擎源码 MIT 开源，可先看代码、跑 61 项测试再决定是否购买完整包。
 
 纯 **Canvas 2D** 手写三消引擎，**零第三方依赖、零图片资源**，整包仅 21.5 KB。
 可直接作为微信小游戏、H5、桌面游戏的通用三消匹配层。
@@ -99,12 +103,10 @@ test_game_headless.js   全流程无头测试 10 项
 
 独立开发者，微信小游戏《宝石三连》作者。
 
-- 完整实现与商业授权：https://afdian.com/a/minigame-dev
-- 项目说明与截图：https://rentry.org/gem3-match3
-- 作品页：https://www.proginn.com/w/1599020
+- 完整实现与商业授权（$19 USD，支持信用卡，无需 PayPal 账户）：https://www.paypal.com/invoice/p/#INV2-5E3P-B4F7-47WL-UERJ
 
-如果这份引擎帮你省下了重写匹配算法的时间，欢迎 star 或通过上方链接支持。
+如果这份引擎帮你省下了重写匹配算法的时间，欢迎 star；需要完整实现与商业授权请走上方 $19 链接。
 
 ## License
 
-MIT（引擎部分可自由商用）。定制开发与技术支持见上方链接。
+MIT（引擎部分可自由商用）。定制开发与技术支持请通过 https://www.paypal.com/invoice/p/#INV2-5E3P-B4F7-47WL-UERJ 联系。
