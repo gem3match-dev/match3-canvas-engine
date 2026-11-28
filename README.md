@@ -1,5 +1,8 @@
 # 宝石三连 · Match3 Engine
 
+
+> **在线站点（可直接看效果）：https://gem3match-dev.github.io/match3-canvas-engine/**
+
 纯 **Canvas 2D** 手写三消引擎，**零第三方依赖、零图片资源**，整包仅 21.5 KB。
 可直接作为微信小游戏、H5、桌面游戏的通用三消匹配层。
 
