@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gem3match-dev.github.io/match3-canvas-engine/sitemap.xml
