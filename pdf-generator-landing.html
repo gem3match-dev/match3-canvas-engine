@@ -3,106 +3,332 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PDF Template Generator — turn your layout into a clean A4 PDF</title>
-<meta name="description" content="A single 14 KB HTML file that turns your invoice, quote or receipt layout into a clean printable A4 PDF. No install, no account, nothing leaves your machine.">
+<title>PDF Template Generator — professional A4 invoices from your browser</title>
+<meta name="description" content="Fill a form, get a print-ready A4 invoice. Exact geometry, no layout drift, no account, no upload. One 14 KB HTML file that works offline.">
+<meta property="og:title" content="PDF Template Generator — professional A4 invoices from your browser">
+<meta property="og:description" content="Fill a form, get a print-ready A4 invoice. No account, no upload, works offline.">
+<meta property="og:image" content="https://gem3match-dev.github.io/match3-canvas-engine/hero.png">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://gem3match-dev.github.io/match3-canvas-engine/pdf-generator-landing.html">
 <style>
-  :root{--bg:#edf0f8;--card:#fff;--accent:#5b7cfa;--ink:#1c2033;--muted:#8890a6;--line:#e2e7f3}
+  :root{
+    --bg:#f6f7fb;
+    --card:#ffffff;
+    --accent:#5b7cfa;
+    --accent-dark:#4568e8;
+    --ink:#151929;
+    --ink-2:#3f4659;
+    --muted:#8b92a6;
+    --line:#e4e8f2;
+  }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-  .wrap{max-width:760px;margin:0 auto;padding:44px 20px 80px}
-  h1{font-size:27px;line-height:1.3;margin:0 0 10px;font-weight:700}
-  .lede{font-size:16px;color:#4b5268;margin:0 0 26px}
-  .card{background:var(--card);border-radius:14px;padding:24px 26px;box-shadow:0 1px 3px rgba(20,30,80,.06);margin-bottom:18px}
-  h2{font-size:15px;letter-spacing:.2px;margin:0 0 12px;font-weight:650;color:var(--ink)}
-  ul{margin:0;padding-left:20px}
-  li{margin-bottom:7px;color:#3a4056}
-  .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:12px 22px;font-weight:650;font-size:15px}
-  .btn:hover{filter:brightness(1.06)}
-  .btn.ghost{background:#eef1f9;color:#414963;margin-left:8px}
-  .meta{font-size:13px;color:var(--muted);margin-top:12px}
-  .shots{display:grid;gap:10px;margin-top:6px}
-  .shots img{width:100%;border:1px solid var(--line);border-radius:10px;display:block}
-  code{background:#f2f5fc;padding:1px 6px;border-radius:5px;font-size:13px}
-  .note{background:#f7f9fe;border-left:3px solid var(--accent);padding:12px 16px;border-radius:0 8px 8px 0;font-size:14px;color:#3a4056}
-  footer{margin-top:34px;font-size:13px;color:var(--muted);text-align:center}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:16.5px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* ---- Hero ---- */
+  .hero{
+    display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;
+    padding:72px 0 64px;
+  }
+  .eyebrow{
+    display:inline-block;font-size:12.5px;font-weight:650;letter-spacing:.8px;
+    text-transform:uppercase;color:var(--accent);background:#eaefff;
+    padding:6px 12px;border-radius:100px;margin-bottom:22px;
+  }
+  h1{
+    font-size:44px;line-height:1.14;margin:0 0 20px;font-weight:750;letter-spacing:-1.1px;
+  }
+  h1 em{font-style:normal;color:var(--accent)}
+  .sub{font-size:18px;color:var(--ink-2);margin:0 0 30px;max-width:460px;line-height:1.6}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    background:var(--accent);color:#fff;text-decoration:none;border-radius:11px;
+    padding:15px 26px;font-weight:650;font-size:16px;
+    box-shadow:0 2px 8px rgba(91,124,250,.28);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(91,124,250,.34)}
+  .btn.secondary{
+    background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,30,80,.1);
+    border:1px solid var(--line);
+  }
+  .btn.secondary:hover{box-shadow:0 4px 12px rgba(20,30,80,.13)}
+  .micro{font-size:13.5px;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+  .micro span{display:flex;align-items:center;gap:6px}
+  .micro svg{flex:0 0 auto}
+
+  .shot{
+    position:relative;
+    background:#fff;border-radius:16px;padding:0;overflow:hidden;
+    box-shadow:0 20px 50px -12px rgba(24,34,90,.22), 0 4px 12px rgba(24,34,90,.07);
+    border:1px solid rgba(226,231,243,.9);
+  }
+  .shot img{display:block;width:100%;height:auto}
+  .shot-badge{
+    position:absolute;left:16px;bottom:16px;
+    background:rgba(21,25,41,.86);color:#fff;font-size:12.5px;font-weight:600;
+    padding:7px 13px;border-radius:8px;backdrop-filter:blur(8px);
+  }
+
+  /* ---- Sections ---- */
+  section{padding:64px 0}
+  .sec-title{font-size:29px;font-weight:720;letter-spacing:-.6px;margin:0 0 12px}
+  .sec-sub{font-size:16.5px;color:var(--ink-2);margin:0 0 38px;max-width:620px}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .feature{
+    background:var(--card);border-radius:14px;padding:26px 24px;
+    border:1px solid var(--line);
+  }
+  .feature .ico{
+    width:38px;height:38px;border-radius:10px;background:#eaefff;color:var(--accent);
+    display:flex;align-items:center;justify-content:center;margin-bottom:16px;
+  }
+  .feature h3{margin:0 0 8px;font-size:16.5px;font-weight:680;letter-spacing:-.1px}
+  .feature p{margin:0;font-size:14.8px;color:var(--ink-2);line-height:1.6}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:8px}
+  .step{position:relative;padding:0 26px 0 0}
+  .step:not(:last-child)::after{
+    content:"";position:absolute;right:12px;top:19px;width:24px;height:1px;background:var(--line);
+  }
+  .step .num{
+    width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;
+    margin-bottom:14px;
+  }
+  .step h4{margin:0 0 6px;font-size:15.5px;font-weight:660}
+  .step p{margin:0;font-size:14.5px;color:var(--ink-2);line-height:1.6}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+  .checklist{list-style:none;padding:0;margin:0}
+  .checklist li{
+    position:relative;padding-left:30px;margin-bottom:14px;font-size:15.3px;
+    color:var(--ink-2);line-height:1.6;
+  }
+  .checklist li::before{
+    content:"";position:absolute;left:0;top:8px;width:16px;height:16px;border-radius:50%;
+    background:#e6f7ee;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.9' stroke='%2320925c' stroke-width='1.9' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+  }
+
+  .honest{
+    background:#fff;border-radius:14px;padding:26px 28px;border:1px solid var(--line);
+  }
+  .honest h3{margin:0 0 12px;font-size:16.5px;font-weight:680}
+  .honest p{margin:0 0 12px;font-size:14.8px;color:var(--ink-2);line-height:1.65}
+  .honest p:last-child{margin-bottom:0}
+  .honest a{color:var(--accent);text-decoration:none;font-weight:550}
+  .honest a:hover{text-decoration:underline}
+
+  .final{
+    background:linear-gradient(160deg,#eef2ff 0%,#f6f7fb 100%);
+    border-radius:20px;padding:56px 44px;text-align:center;margin:24px 0 0;
+    border:1px solid #e0e6fa;
+  }
+  .final h2{font-size:30px;font-weight:730;letter-spacing:-.7px;margin:0 0 14px}
+  .final p{font-size:16.5px;color:var(--ink-2);margin:0 auto 30px;max-width:520px}
+  .final .cta-row{justify-content:center;margin-bottom:0}
+
+  footer{
+    padding:44px 0 64px;font-size:13.8px;color:var(--muted);text-align:center;
+    border-top:1px solid var(--line);margin-top:56px;
+  }
+  footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+  footer a:hover{color:var(--accent);border-color:var(--accent)}
+
+  @media (max-width:880px){
+    .hero{grid-template-columns:1fr;gap:40px;padding:48px 0 40px}
+    h1{font-size:34px}
+    .grid3,.steps,.split{grid-template-columns:1fr;gap:20px}
+    .step::after{display:none}
+    .final{padding:40px 24px}
+    .final h2{font-size:24px}
+  }
 </style>
 </head>
 <body>
+
 <div class="wrap">
-  <h1>PDF Template Generator</h1>
-  <p class="lede">Turn a document layout you already designed into a clean, printable A4 PDF — invoices, quotes, receipts, delivery notes. One HTML file, 14 KB. No install, no account, and nothing leaves your machine.</p>
 
-  <div class="card">
-    <h2>Try it before you download</h2>
-    <p style="margin:0 0 16px;color:#3a4056">The tool itself runs in your browser. Open it, fill the form on the left, watch the A4 page update on the right, then click Export and save as PDF.</p>
-    <a class="btn" href="generator.html">Open the generator</a>
-    <a class="btn ghost" href="pdf-template-generator-v1.zip" download>Download the ZIP (42 KB)</a>
-    <p class="meta">ZIP contains the generator, a README, and a sample PDF you can judge before you commit.</p>
-  </div>
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Free &amp; open source</span>
+      <h1>Invoices that look like<br>you <em>paid for them</em>.</h1>
+      <p class="sub">
+        Fill a form. Get a print-ready A4 PDF. Exact millimetre geometry, no layout drift,
+        no account, nothing uploaded. One HTML file that works offline forever.
+      </p>
+      <div class="cta-row">
+        <a class="btn" href="generator.html">
+          Open the generator
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn secondary" href="pdf-template-generator-v1.zip" download>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M2.5 13h11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download ZIP
+        </a>
+      </div>
+      <div class="micro">
+        <span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l5 2v4.2c0 3-2.1 5.4-5 6.3-2.9-.9-5-3.3-5-6.3V3.5l5-2z" stroke="#20925c" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          No account
+        </span>
+        <span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="6.5" width="11" height="7.5" rx="1.6" stroke="#20925c" stroke-width="1.5"/><path d="M5.5 6.5V4.8a2.5 2.5 0 015 0v1.7" stroke="#20925c" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Nothing uploaded
+        </span>
+        <span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.8" stroke="#20925c" stroke-width="1.5"/><path d="M5.4 8.2l1.9 1.9 3.4-3.6" stroke="#20925c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Works offline
+        </span>
+      </div>
+    </div>
 
-  <div class="card">
-    <h2>Why not just use Word or Google Docs</h2>
-    <ul>
-      <li><b>Exact A4 geometry.</b> The page is 794 × 1123 px at 96 dpi — precisely 210 × 297 mm. What you see is what prints.</li>
-      <li><b>No layout drift.</b> Word tables reflow when a description runs long. Here the columns are fixed and amounts stay right-aligned.</li>
-      <li><b>One file, zero dependencies.</b> Put it on a USB stick, email it, drop it on a shared drive. It keeps working.</li>
-      <li><b>Nothing leaves your machine.</b> No upload, no account, no tracking. Client names, addresses and prices stay local.</li>
-      <li><b>You own the source.</b> Plain HTML, CSS and JavaScript, commented. Change the colours, fonts, column widths or wording.</li>
-    </ul>
-  </div>
-
-  <div class="card">
-    <h2>What you can set</h2>
-    <ul>
-      <li>Document type (INVOICE / QUOTE / RECEIPT / anything), number, issue date, due date</li>
-      <li>Your logo initials, company name, tagline</li>
-      <li>Client name and a multi-line address</li>
-      <li>Project reference and a short note</li>
-      <li>Unlimited line items — description, an optional second-line note, quantity, unit price — with amounts calculated for you</li>
-      <li>Currency symbol and optional tax percentage; subtotal, tax and total due are calculated and right-aligned</li>
-      <li>A notes block and a footer line</li>
-    </ul>
-  </div>
-
-  <div class="card">
-    <h2>Screenshots</h2>
-    <div class="shots">
-      <img src="ui.png" alt="The generator interface: form on the left, live A4 preview on the right">
-      <img src="sample-invoice.png" alt="A generated sample invoice">
+    <div class="shot">
+      <img src="hero.png" alt="A generated A4 invoice: Northbridge Studio Ltd billing Meridian Trading Co., four line items, subtotal $295.00, total due $295.00">
+      <span class="shot-badge">Actual output, 1:1</span>
     </div>
   </div>
 
-  <div class="card">
-    <h2>What this is not</h2>
-    <div class="note">This does not read your existing PDFs and rebuild them automatically. It is a generator you fill in. If you need a specific reference layout matched file-for-file, that is a different job — <a href="https://github.com/gem3match-dev/match3-canvas-engine/issues" style="color:#5b7cfa">open an issue</a> and we can talk about it.</div>
+  <!-- WHY -->
+  <section>
+    <h2 class="sec-title">What this is not</h2>
+    <p class="sec-sub">It is not another web app with a subscription. It is one file you own.</p>
+    <div class="grid3">
+      <div class="feature">
+        <div class="ico">
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="2.5" width="15" height="15" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 2.5v15M2.5 7h15" stroke="currentColor" stroke-width="1.6"/></svg>
+        </div>
+        <h3>Exact A4 geometry</h3>
+        <p>The page is 794 × 1123 px at 96 dpi — precisely 210 × 297 mm. What you see on screen is what comes out of the printer. No scaling, no clipping.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="none"><path d="M3 5.5h14M3 10h14M3 14.5h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h3>No layout drift</h3>
+        <p>Word tables reflow the moment a description runs long. Here the columns are fixed and the amounts stay right-aligned, at four line items or forty.</p>
+      </div>
+      <div class="feature">
+        <div class="ico">
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="none"><path d="M10 2.5l6.5 3.2v5.4c0 3.9-2.7 6.9-6.5 8.4-3.8-1.5-6.5-4.5-6.5-8.4V5.7L10 2.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Stays on your machine</h3>
+        <p>Client names, addresses and prices never leave the browser. No upload, no account, no telemetry, no network call at all once the file is open.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section>
+    <h2 class="sec-title">Three steps, about a minute</h2>
+    <p class="sec-sub">There is no signup screen in this flow because there is no account.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h4>Open the file</h4>
+        <p>Double-click it. It runs in Chrome, Edge, Firefox or Safari. No install, no build step, no Node.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h4>Fill the form</h4>
+        <p>Type on the left; the A4 page on the right updates as you go. Add and remove line items with one click.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h4>Export</h4>
+        <p>Click Export, choose <em>Save as PDF</em>, set margins to None. You get a real 210 × 297 mm PDF.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT YOU CAN SET -->
+  <section>
+    <div class="split">
+      <div>
+        <h2 class="sec-title" style="margin-bottom:22px">What you can set</h2>
+        <ul class="checklist">
+          <li>Document type, number, issue date and due date — INVOICE, QUOTE, RECEIPT or anything else</li>
+          <li>Your logo initials, company name and tagline</li>
+          <li>Client name with a multi-line address</li>
+          <li>Project reference and a short note</li>
+          <li>Unlimited line items, each with a description, an optional second-line note, quantity and unit price — amounts calculated for you</li>
+          <li>Any currency symbol and an optional tax percentage; subtotal, tax and total due are calculated and right-aligned</li>
+          <li>A notes block and a footer line for your contact details</li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="sec-title" style="margin-bottom:22px">What you can change</h2>
+        <p style="font-size:15.3px;color:var(--ink-2);line-height:1.65;margin:0 0 16px">
+          The source is plain HTML, CSS and JavaScript with comments. Nothing is minified or obfuscated,
+          because it is meant to be edited.
+        </p>
+        <ul class="checklist">
+          <li>Swap the initials tile for your real logo image</li>
+          <li>Change the accent colour — one hex value, used consistently</li>
+          <li>Adjust column widths, fonts and spacing</li>
+          <li>Rename or reorder any field</li>
+          <li>Use it commercially, ship it inside your own product, no attribution required</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- HONEST -->
+  <section style="padding-top:0">
+    <div class="honest">
+      <h3>Where this falls short</h3>
+      <p>
+        <strong>It does not read an existing PDF and rebuild it.</strong> This is a generator you fill in.
+        If you need a specific reference layout matched file-for-file, that is a different job.
+      </p>
+      <p>
+        <strong>Long invoices run onto a second page.</strong> Past roughly fifteen line items the content
+        flows over. The footer sits at the bottom of the page, so on a two-page document it appears on the
+        first page only. Repeated headers across many pages need a proper pagination library.
+      </p>
+      <p>
+        <strong>There are no saved presets yet.</strong> You retype your company details each session unless
+        you edit the default <code>value</code> attributes in the file. That is the next thing worth adding.
+      </p>
+      <p style="margin-bottom:0">
+        If any of these blocks you, <a href="https://github.com/gem3match-dev/match3-canvas-engine/issues">open an issue</a>
+        and describe the case — the fix is usually small.
+      </p>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <div class="final">
+    <h2>Take it. It is yours.</h2>
+    <p>MIT licensed, no paywall, no email wall. If it saves you an afternoon, that is the whole point.</p>
+    <div class="cta-row">
+      <a class="btn" href="generator.html">Open the generator</a>
+      <a class="btn secondary" href="pdf-template-generator-v1.zip" download>Download the ZIP (42 KB)</a>
+    </div>
   </div>
 
-  <div class="card">
-    <h2>Price</h2>
-    <p style="margin:0;color:#3a4056">Free. If it saves you time and you want to say thanks, there is a PayPal link on the <a href="./" style="color:#5b7cfa">main page</a>. If it does not work for you, tell me why — that is more useful than the money.</p>
-  </div>
-
-
-
-<div style="margin-top:22px;padding:22px 24px;background:#f7f9fe;border:1px solid #e2e7f3;border-radius:12px">
-  <h3 style="margin:0 0 8px;font-size:16px;font-weight:650;color:#1c2033">Free, and staying free</h3>
-  <p style="margin:0;font-size:14.5px;color:#4b5268;line-height:1.65">
-    The tool is MIT licensed with no paywall, no account and no telemetry. Download it, read the source, change it, ship it inside your own product.
-    No attribution required.
-  </p>
-</div>
-<footer>
-    MIT licensed · <a href="https://github.com/gem3match-dev/match3-canvas-engine" style="color:#5b7cfa">source on GitHub</a>
+  <footer>
+    Free and MIT licensed &middot;
+    <a href="https://github.com/gem3match-dev/match3-canvas-engine">source on GitHub</a> &middot;
+    <a href="why-invoice-prints-wrong.html">why HTML invoices print wrong</a>
   </footer>
+
 </div>
 
-<div id="view-count" style="text-align:center;font-size:13px;color:#8890a6;margin-top:18px"></div>
+<div id="view-count" style="text-align:center;font-size:12.5px;color:#a2a8ba;padding-bottom:28px"></div>
 <script>
 (function(){
-  var NS='gem3match-tools', KEY='pdfgen-landing';
-  var base='https://abacus.jasoncameron.dev';
-  // 自增一次（每个真实访问算一次）
-  fetch(base+'/hit/'+NS+'/'+KEY)
+  fetch('https://abacus.jasoncameron.dev/hit/gem3match-tools/pdfgen-landing')
     .then(function(r){return r.json();})
     .then(function(d){
       var el=document.getElementById('view-count');
@@ -113,6 +339,5 @@
     .catch(function(){});
 })();
 </script>
-
 </body>
 </html>
