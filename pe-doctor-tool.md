@@ -201,6 +201,32 @@ capstone          反汇编覆盖率（加密检测的核心）
 
 ---
 
+### False-positive and performance data
+
+Sixteen production DLLs from this machine, all diagnosed as clean — no false positives:
+
+| File | Size | Exit | Fatal findings | Time |
+|---|---|---|---|---|
+| advapi32.dll | 0.7 MB | 0 | 0 | 0.15 s |
+| kaldifst_core.dll | 1.1 MB | 0 | 0 | 0.1 s |
+| kaldifst_fst.dll | 1.4 MB | 0 | 0 | 0.1 s |
+| kaldifst_fstscript.dll | 11.3 MB | 0 | 0 | 0.7 s |
+| mshtml.dll | 22.9 MB | 0 | 0 | 1.50 s |
+| edgehtml.dll | 24.8 MB | 0 | 0 | 1.63 s |
+| nvcuvid.dll | 30.8 MB | 0 | 0 | 2.08 s |
+
+Time scales linearly with file size. A 30 MB NVIDIA decoder DLL takes 2 seconds, not minutes.
+
+### Exit codes
+
+`0` = structurally clean · `1` = blocking problem found · `2` = file unreadable or not a PE. Drive CI with this directly:
+
+```bash
+pe-doctor diagnose artifact.dll || echo "blocking structural defect"
+```
+
+---
+
 ## 边界
 
 **做得到的：**
