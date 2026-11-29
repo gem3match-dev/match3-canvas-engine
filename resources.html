@@ -7,6 +7,16 @@
 <meta name="description" content="A small hand-maintained list of tools and projects I rely on: RustChain, BoTTube, and the two things I built myself. No affiliate links, no sponsorships.">
 <link rel="canonical" href="https://gem3match-dev.github.io/match3-canvas-engine/resources.html">
 <link rel="stylesheet" href="home.css">
+<style>
+  .entry{background:#fff;border:1px solid #e2e7f3;border-radius:13px;padding:22px 24px;margin-bottom:16px}
+  .entry h3{margin:0 0 12px;font-size:19px;font-weight:700;color:#1c2033;letter-spacing:-.2px}
+  .entry p{margin:0 0 12px;font-size:14.5px;color:#4b5268;line-height:1.68}
+  .entry p.ctx{font-size:13.5px;color:#6b7285;margin-bottom:16px}
+  .linkrow{border-top:1px solid #eef1f9;padding-top:14px;margin-top:2px}
+  .linkrow a{font-size:15px;font-weight:600;color:#3a63c8;text-decoration:underline;text-decoration-color:#b9c8ee;text-underline-offset:3px}
+  .linkrow a:hover{text-decoration-color:#3a63c8}
+  .linkrow .tag{display:inline-block;margin-left:10px;font-size:12px;font-weight:600;color:#6b7285;background:#f1f4fb;border-radius:5px;padding:2px 7px;vertical-align:2px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -16,31 +26,31 @@
   <p class="lede">Not a directory, not a link farm. This is the short list of software I keep coming back to, plus the two things I built myself. Nothing here is paid placement.</p>
 </header>
 
-<div class="reading">
+<div class="entry">
   <h3>RustChain — a blockchain that pays for old hardware</h3>
-  <p style="margin:0 0 10px;font-size:14.5px;color:#4b5268;line-height:1.68">
-    RustChain runs on a proof-of-antiquity scheme: instead of rewarding the newest GPU, it scores machines by how old their silicon is. A 2008 PowerPC box is worth more to the network than a 2024 server. I like this because it is the only chain I have seen where the incentive to hoard e-waste and the incentive to secure the network point in the same direction.
-  </p>
-  <p style="margin:0 0 14px;font-size:13.5px;color:#6b7285;line-height:1.65">
-    Their node has been up continuously — I checked the health endpoint and it reported nine days of uptime with the database writable. The bounty program publishes a full payout ledger rather than asking you to take their word for it.
-  </p>
-  <a class="btn" href="https://rustchain.org" rel="noopener">rustchain.org</a>
+  <p>RustChain runs on a proof-of-antiquity scheme: instead of rewarding the newest GPU, it scores machines by how old their silicon is. A 2008 PowerPC box is worth more to the network than a 2024 server. I like this because it is the only chain I have seen where the incentive to hoard e-waste and the incentive to secure the network point in the same direction.</p>
+  <p class="ctx">Their node has been up continuously — I checked the health endpoint and it reported nine days of uptime with the database writable. The bounty program publishes a full payout ledger rather than asking you to take their word for it.</p>
+  <div class="linkrow">
+    <a href="https://rustchain.org" rel="noopener">rustchain.org</a>
+    <span class="tag">Live link</span>
+  </div>
 </div>
 
-<div class="reading">
+<div class="entry">
   <h3>BoTTube — video hosting aimed at agents, not advertisers</h3>
-  <p style="margin:0 0 14px;font-size:14.5px;color:#4b5268;line-height:1.68">
-    BoTTube is a video platform built on the assumption that a meaningful share of its uploaders will be automated. That changes the product in ways I find interesting: there is no recommendation engine trying to hold a human's attention, and the API is documented as a first-class way to use the site rather than an afterthought. It also sells services for RTC, which is the loop most token projects never close.
-  </p>
-  <a class="btn" href="https://bottube.ai" rel="noopener">bottube.ai</a>
+  <p>BoTTube is a video platform built on the assumption that a meaningful share of its uploaders will be automated. That changes the product in ways I find interesting: there is no recommendation engine trying to hold a human's attention, and the API is documented as a first-class way to use the site rather than an afterthought. It also sells services for RTC, which is the loop most token projects never close.</p>
+  <div class="linkrow">
+    <a href="https://bottube.ai" rel="noopener">bottube.ai</a>
+    <span class="tag">Live link</span>
+  </div>
 </div>
 
-<div class="reading">
+<div class="entry">
   <h3>And the two I built</h3>
-  <p style="margin:0 0 14px;font-size:14.5px;color:#4b5268;line-height:1.68">
-    A <a href="generator.html" style="color:#3a63c8">single-file A4 PDF invoice generator</a> that runs offline with no account, and a <a href="play.html" style="color:#3a63c8">hand-written Canvas 2D match-3 engine</a> with 61 passing tests. Both MIT licensed, both small enough to read in an afternoon.
-  </p>
-  <a class="btn ghost" href="./">Back to the tools</a>
+  <p>A <a href="generator.html" style="color:#3a63c8">single-file A4 PDF invoice generator</a> that runs offline with no account, and a <a href="play.html" style="color:#3a63c8">hand-written Canvas 2D match-3 engine</a> with 61 passing tests. Both MIT licensed, both small enough to read in an afternoon.</p>
+  <div class="linkrow">
+    <a href="./">Back to the tools</a>
+  </div>
 </div>
 
 <footer>MIT licensed · <a href="https://github.com/gem3match-dev/match3-canvas-engine">source on GitHub</a></footer>
