@@ -6,7 +6,7 @@ Each one exists because the existing options were heavier than the job. Every cl
 
 ## 1. pe-doctor — diagnose and restore broken PE/DLL files
 
-**[Download v1.0.1](https://github.com/gem3match-dev/match3-canvas-engine/releases/tag/pe-doctor-v1.0.1)** · **[Full documentation](pe-doctor-tool.md)**
+**[Download v1.0.1](https://pypi.org/project/pe-doctor/)** · **[Documentation](https://github.com/gem3match-dev/pe-doctor)**
 
 ```bash
 pip install pe_doctor-1.0.1-py3-none-any.whl
