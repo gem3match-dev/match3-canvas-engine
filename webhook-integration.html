@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retry-safe webhook receiver — exactly-once delivery in Python</title>
+<meta name="description" content="A working Python webhook receiver that creates-or-updates a record exactly once, even when the sender retries. Signature verification on raw bytes, idempotency keyed on the sender's event id, claim-call-commit ordering.">
+<link rel="canonical" href="https://gem3match-dev.github.io/match3-canvas-engine/webhook-integration.html">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Retry-safe webhook receiver — exactly-once delivery in Python">
+<meta property="og:description" content="Signature verified on raw bytes before JSON parsing. Idempotency keyed on the sender's event id. Claim-call-commit so a crash never double-creates.">
+<meta property="og:url" content="https://gem3match-dev.github.io/match3-canvas-engine/webhook-integration.html">
+<meta property="og:site_name" content="Gem3Match Dev">
+<meta name="twitter:card" content="summary_large_image">
+
+<style>
+  :root{
+    --accent:#5b7cfa; --accent-soft:#eef2ff;
+    --bg:#edf0f8; --card:#fbfcff;
+    --ink:#1e2437; --ink-2:#48526b; --ink-3:#7a86a0;
+    --line:#dde4f4;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:16px/1.7 -apple-system,"Segoe UI",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:56px 24px 96px}
+  .kicker{
+    display:inline-block;font-size:12px;letter-spacing:2.5px;font-weight:700;
+    color:var(--accent);background:var(--accent-soft);
+    padding:6px 12px;border-radius:8px;margin-bottom:22px;
+  }
+  h1{font-size:38px;line-height:1.2;letter-spacing:-.8px;font-weight:750;margin-bottom:18px}
+  .lede{font-size:19px;color:var(--ink-2);line-height:1.65;margin-bottom:14px}
+  .meta{font-size:14px;color:var(--ink-3);padding-bottom:34px;border-bottom:1px solid var(--line);margin-bottom:38px}
+  h2{font-size:24px;letter-spacing:-.3px;margin:46px 0 14px;font-weight:700}
+  h2 .n{
+    display:inline-flex;width:28px;height:28px;border-radius:8px;background:var(--accent);
+    color:#fff;font-size:15px;align-items:center;justify-content:center;
+    margin-right:10px;vertical-align:2px;font-weight:700;
+  }
+  p{margin-bottom:16px;color:var(--ink-2)}
+  strong{color:var(--ink);font-weight:650}
+  code{
+    background:#e9eefb;color:#2b3a6b;padding:2px 6px;border-radius:5px;
+    font:.88em "Cascadia Code",Consolas,monospace;
+  }
+  pre{
+    background:#1c2233;color:#dfe6f5;padding:22px 24px;border-radius:12px;
+    overflow-x:auto;font:13px/1.65 "Cascadia Code",Consolas,monospace;
+    margin:18px 0 24px;border:1px solid #2a3247;
+  }
+  pre code{background:none;color:inherit;padding:0}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:26px 28px;margin:22px 0;
+  }
+  .card h3{font-size:17px;margin-bottom:10px;font-weight:700}
+  .card p:last-child{margin-bottom:0}
+  ul{margin:0 0 18px 22px}
+  li{margin-bottom:9px;color:var(--ink-2)}
+  .cta{
+    background:var(--card);border:1.5px solid var(--accent);border-radius:14px;
+    padding:30px 32px;margin:48px 0 0;
+  }
+  .cta h3{font-size:20px;margin-bottom:10px}
+  .cta .link{
+    display:inline-block;margin-top:16px;background:var(--accent);color:#fff;
+    padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:650;font-size:15px;
+  }
+  .cta .link:hover{background:#4a6ae8}
+  footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-3)}
+  footer a{color:var(--accent);text-decoration:none}
+  @media(max-width:600px){h1{font-size:28px}.wrap{padding:36px 18px 72px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">WEBHOOK INTEGRATION</div>
+  <h1>Exactly-once delivery, even when the sender retries</h1>
+  <p class="lede">
+    A working Python receiver for the shape most integrations need: an inbound event must
+    create-or-update a record in a second system, once, no matter how many times the sender
+    retries it or when the process dies.
+  </p>
+  <div class="meta">A reference implementation, not a sketch — 213 lines, syntax-checked.</div>
+
+  <h2><span class="n">1</span>Verify before you parse</h2>
+  <p>
+    The HMAC runs over the <strong>raw request body</strong>. Decode the JSON first and you are
+    verifying a re-serialised object, not the bytes the sender signed — a check that passes on
+    payloads nobody ever signed. Stale timestamps are rejected for the same reason: a captured
+    request replayed tomorrow should not authenticate.
+  </p>
+  <pre><code>expected = hmac.new(SECRET, f"{timestamp}.".encode() + raw, sha256).hexdigest()
+return hmac.compare_digest(expected, signature)   # constant time</code></pre>
+
+  <h2><span class="n">2</span>Idempotency keyed on the sender's event id</h2>
+  <p>
+    Not your own request id. Not a hash of the body. Senders retry the <em>same</em> event id,
+    so the claim row collapses those retries into one downstream effect. A body hash breaks the
+    moment the sender re-serialises with different key order.
+  </p>
+
+  <h2><span class="n">3</span>Claim → call → commit</h2>
+  <p>
+    The claim row is written <strong>before</strong> the outbound call, not after. Crash between
+    claim and commit: the retry re-reads the claim and reconciles. Crash after the call but
+    before commit: same path, and no double-create. This is the only ordering that survives a
+    process kill mid-request — write-after-call loses the record entirely.
+  </p>
+
+  <h2><span class="n">4</span>4xx does not retry, 5xx does</h2>
+  <p>
+    A target rejecting a payload rejects it identically on attempt two. Returning 200 after
+    recording the failure stops the retry storm and lets an alert fire once. Returning 503 on a
+    genuine transient failure lets the sender retry safely — because of point 3.
+  </p>
+
+  <div class="card">
+    <h3>What ships with the milestone</h3>
+    <ul>
+      <li>One endpoint, one event type, proven end to end</li>
+      <li><strong>Duplicate delivery test</strong> — same event id twice, exactly one record on the target</li>
+      <li><strong>Failure test</strong> — target returns 500, sender retries, no duplicate created</li>
+      <li><strong>Signature test</strong> — tampered body returns 401 before reaching the handler</li>
+      <li><strong>Field map as a table</strong> — unmapped keys logged, never silently dropped</li>
+    </ul>
+  </div>
+
+  <h2>Where this generalises</h2>
+  <p>
+    The claim/finish skeleton stays for every later event. Only the field map and the target call
+    change. Adding <code>order.refunded</code> is a new map plus a new call, not a new service —
+    which is why the mapping lives in one isolated function on purpose.
+  </p>
+
+  <div class="cta">
+    <h3>Need this wired into your system?</h3>
+    <p>
+      $200 fixed for the first milestone, 5 days from having the payload example and API docs.
+      Python or Node — I match your existing stack rather than adding a second runtime.
+    </p>
+    <a class="link" href="https://www.freelancer.com/service/python/retry-safe-webhook-integration-in-python">
+      Order on Freelancer →
+    </a>
+  </div>
+
+  <footer>
+    Written by <a href="https://github.com/gem3match-dev">gem3match-dev</a>.
+    Full implementation:
+    <a href="https://raw.githubusercontent.com/gem3match-dev/match3-canvas-engine/main/webhook-sample.md">webhook-sample.md</a>.
+    Related: <a href="generator.html">PDF generator</a> ·
+    <a href="why-invoice-prints-wrong.html">why HTML invoices print wrong</a>.
+  </footer>
+
+</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Retry-safe webhook receiver — exactly-once delivery in Python",
+  "about": "Webhook integration, idempotency, exactly-once delivery",
+  "author": { "@type": "Person", "name": "gem3match-dev" },
+  "url": "https://gem3match-dev.github.io/match3-canvas-engine/webhook-integration.html"
+}
+</script>
+
+</body>
+</html>
