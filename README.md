@@ -1,5 +1,7 @@
 # Four things I built
 
+> Everything I sell, with the measurements behind it: https://gem3match-dev.github.io/built-and-measured/
+
 [![On VibeCruiser](https://vibecruiser.com/badge/gem3match-dev--match3-canvas-engine.svg)](https://vibecruiser.com/v/gem3match-dev--match3-canvas-engine?ref=badge)
 
 Each one exists because the existing options were heavier than the job. Every claim below was measured, not estimated. MIT licensed.
