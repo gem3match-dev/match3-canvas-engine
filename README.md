@@ -1,6 +1,6 @@
 # Four things I built
 
-> Everything I sell, with the measurements behind it: https://gem3match-dev.github.io/built-and-measured/
+> Everything I sell, with the measurements behind it: https://gem3match-dev.github.io/store/
 
 [![On VibeCruiser](https://vibecruiser.com/badge/gem3match-dev--match3-canvas-engine.svg)](https://vibecruiser.com/v/gem3match-dev--match3-canvas-engine?ref=badge)
 
